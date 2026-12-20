@@ -177,7 +177,8 @@ function getVisitorId(){
   return id;
 }
 async function likeRequest(url,options={}){
-  const response=await fetch(url,{...options,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',...(options.headers||{})}});
+  // Publishable keys não são JWTs. Devem ser enviados no cabeçalho apikey.
+  const response=await fetch(url,{...options,cache:'no-store',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json',...(options.headers||{})}});
   if(!response.ok){const details=await response.text();throw new Error('Supabase '+response.status+': '+details)}
   return response;
 }
@@ -205,22 +206,40 @@ async function refreshLike(){
 }
 likeBtn.addEventListener('click',async()=>{
   if(!active||likeBusy)return;
-  likeBusy=true;likeBtn.disabled=true;
+  likeBusy=true;
   const game=active,visitor=getVisitorId();
+  const wasLiked=likeBtn.getAttribute('aria-pressed')==='true';
+  const oldCount=Number(likeBtn.querySelector('b')?.textContent||0);
+  const nextLiked=!wasLiked;
+  // Atualiza o botão imediatamente, para o clique ter resposta visual.
+  renderLike(nextLiked,Math.max(0,oldCount+(nextLiked?1:-1)));
+  likeBtn.disabled=true;
+  likeBtn.title='';
   try{
     const params=new URLSearchParams({select:'id',game_id:'eq.'+game,visitor_id:'eq.'+visitor});
     const check=await likeRequest(LIKES_ENDPOINT+'?'+params.toString());
     const existing=await check.json();
     if(existing.length){
-      await likeRequest(LIKES_ENDPOINT+'?'+new URLSearchParams({game_id:'eq.'+game,visitor_id:'eq.'+visitor}).toString(),{method:'DELETE'});
-    }else{
+      if(nextLiked){
+        // Já existe uma curtida deste visitante. Mantém o estado correto.
+      }else{
+        await likeRequest(LIKES_ENDPOINT+'?'+new URLSearchParams({game_id:'eq.'+game,visitor_id:'eq.'+visitor}).toString(),{method:'DELETE'});
+      }
+    }else if(nextLiked){
       await likeRequest(LIKES_ENDPOINT,{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({game_id:game,visitor_id:visitor})});
+    }else{
+      // Nada para remover no banco.
     }
     await refreshLike();
   }catch(error){
     console.error('Erro ao registrar curtida:',error);
-    likeBtn.title='Não foi possível registrar. Verifique as permissões da tabela no Supabase.';
-  }finally{likeBusy=false;likeBtn.disabled=false;}
+    renderLike(wasLiked,oldCount);
+    likeBtn.title='Erro ao salvar a curtida: '+error.message;
+    alert('Não foi possível salvar sua curtida no Supabase. Abra o Console (F12) para ver o erro.');
+  }finally{
+    likeBusy=false;
+    likeBtn.disabled=false;
+  }
 });
 
 function enter(which){active=which;home.style.display='none';play.style.display='flex';$('snakeCanvas').style.display=which==='snake'?'block':'none';$('scoreBox').style.display=which==='snake'?'block':'none';$('bestBox').style.display=which==='snake'?'block':'none';$('playingTitle').textContent=({math:'DESAFIO DA TABUADA',snake:'NEON SERPENT',quiz:'QUIZ DA TROPA',memory:'MEMÓRIA RÁPIDA'})[which];snakeScreen.style.display=which==='snake'?'grid':'none';mathArea.style.display=which==='math'?'block':'none';mathEnd.style.display='none';quizArea.style.display=which==='quiz'?'block':'none';memoryArea.style.display=which==='memory'?'block':'none';refreshLike();if(which==='math')startMath();else if(which==='snake')resizeSnake();else if(which==='quiz')startQuiz();else if(which==='memory')startMemory()}
