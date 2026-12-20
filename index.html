@@ -1,4 +1,3 @@
-```
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -47,6 +46,12 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;background
 .footer{display:flex;justify-content:space-between;gap:10px;color:#71869d;font-size:10px;padding:12px 3px 0;border-top:1px solid #1c2d40}
 @media(max-width:650px){#app{padding:12px 10px 10px;gap:13px}.brand-mark{width:46px;height:46px;flex-basis:46px}.brand-sub{font-size:8px}.live-note{font-size:9px;padding:8px 10px}.hero-tag{display:none}.hero p{font-size:12px}.games{grid-template-columns:1fr}.game-card{min-height:145px;padding:18px}.game-card .symbol{font-size:40px}.toolbar{align-items:flex-start;flex-wrap:wrap}.stat{padding:6px 8px;font-size:10px}.panel{min-height:440px;padding:15px}.answers{gap:9px}.answer{padding:16px 8px}.difficulty-row{gap:6px}.difficulty-btn{padding:8px 10px}.difficulty-label{width:100%;text-align:center;margin:0 0 2px}.footer{font-size:9px;flex-wrap:wrap}}
 
+#breakoutArea{display:none;position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 10%,#1c1c4a 0%,#090d22 52%,#050713 100%);overflow:hidden;touch-action:none}
+#breakoutCanvas{display:block;width:100%;height:100%;touch-action:none}
+#breakoutOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#050713b8,#10102ac9);text-align:center}
+#breakoutOverlay .card{border-color:#3c6a9b;box-shadow:0 0 34px #16d9ff22,0 18px 50px #0009}
+#breakoutOverlay h2{font-size:clamp(34px,7vw,58px);background:linear-gradient(90deg,#39eaff,#c35cff,#ffb34a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.breakout-help{font-size:11px!important;color:#9fb9d2!important;margin-top:10px}
 .game-community-actions{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:13px auto 3px;padding:0 10px}
 .game-community-actions button,.game-community-actions a{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 144px;width:144px;height:38px;min-height:38px;padding:0 10px;border:1px solid #526174;border-radius:9px;text-decoration:none;font:800 10px/1 system-ui,sans-serif;letter-spacing:.045em;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;box-shadow:0 3px 8px #0004;white-space:nowrap}
 .community-like{min-width:144px!important;width:144px!important;height:38px!important;min-height:38px!important;padding:0 10px!important;background:linear-gradient(145deg,#273344,#182333)!important;border:1px solid #526174!important;border-radius:9px!important;color:#d5dfeb!important;text-shadow:none;font-size:10px!important;letter-spacing:.045em!important}
@@ -65,6 +70,19 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;background
 .social-links a:hover{color:#55f2e3}
 .social-links .social-youtube{color:#ff6874;font-weight:900;letter-spacing:.08em}.social-links .social-youtube:hover{color:#ff9aa2}
 @media(max-width:600px){.game-community-actions{gap:7px;padding:0 4px}.game-community-actions button,.game-community-actions a{flex:0 0 144px;width:144px;min-width:144px;padding:0 8px;font-size:10px}.community-like{width:144px!important;min-width:144px!important;height:38px!important;min-height:38px!important}.social-links{width:100%;justify-content:center}}
+
+
+
+/* Pegue se Puder */
+#catchArea{display:none;position:absolute;inset:0;z-index:2;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#21134d 0%,#0c0b29 48%,#050713 100%);touch-action:none}
+#catchCanvas{display:block;width:100%;height:100%;touch-action:none}
+#catchHud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:#dceaff;font-size:12px;font-weight:900;text-shadow:0 2px 8px #000}
+#catchHud span{padding:7px 10px;border:1px solid #ffffff26;border-radius:9px;background:#090d25b8}
+#catchOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:#050713a8;text-align:center}
+#catchOverlay .card{max-width:500px;border-color:#7a4bd2;box-shadow:0 0 40px #a044ff30,0 18px 50px #0009}
+#catchOverlay h2{font-size:clamp(34px,7vw,58px);background:linear-gradient(90deg,#ffe45c,#ff9a25,#ff4eae);-webkit-background-clip:text;background-clip:text;color:transparent}
+.catch-help{font-size:11px!important;color:#a9b8d6!important;margin-top:10px}
+
 
 </style>
 
@@ -99,6 +117,8 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;background
 <button class="game-card" id="openSnake"><span class="number">JOGO 01 // DISPONÍVEL</span><span class="symbol">🐍</span><h2>NEON<br><span style="color:#56f0df">SERPENT</span></h2><p>Capture núcleos de energia, cresça e sobreviva. As bordas conectam os lados!</p><span class="go">JOGAR AGORA</span></button>
 <button class="game-card" id="openQuiz"><span class="number">JOGO 03 // NOVO DESAFIO</span><span class="symbol">❔</span><h2>QUIZ DA <span style="color:#56f0df">TROPA</span></h2><p>Conhecimentos gerais, games e curiosidades. Acerte o máximo que conseguir!</p><span class="go">JOGAR AGORA</span></button>
 <button class="game-card" id="openMemory"><span class="number">JOGO 04 // NOVO DESAFIO</span><span class="symbol">🧠</span><h2>MEMÓRIA <span style="color:#ffd65a">RÁPIDA</span></h2><p>Encontre todos os pares, desafie sua memória e tente bater seu tempo!</p><span class="go">JOGAR AGORA</span></button>
+<button class="game-card" id="openBreakout"><span class="number">JOGO 05 // NOVO DESAFIO</span><span class="symbol">🧱</span><h2>QUEBRA-<span style="color:#56f0df">BLOCOS</span></h2><p>Controle a plataforma neon, rebata a bola e destrua todos os blocos!</p><span class="go">JOGAR AGORA</span></button>
+<button class="game-card" id="openCatch"><span class="number">JOGO 06 // REFLEXO E AGILIDADE</span><span class="symbol">🪙</span><h2>PEGUE <span style="color:#ffd65a">SE PUDER</span></h2><p>Capture as moedas que caem, desvie das bombas e tente bater seu recorde!</p><span class="go">JOGAR AGORA</span></button>
 </div></section>
 <section id="play">
 <div class="toolbar"><button id="back">← VOLTAR AOS JOGOS</button><div class="game-name" id="playingTitle">DJG PLAY</div><div class="stats"><div class="stat" id="scoreBox">PONTOS <b id="score">0</b></div><div class="stat" id="bestBox">RECORDE <b id="best">0</b></div></div></div>
@@ -147,6 +167,16 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;background
   <div class="extra-feedback" id="memoryFeedback">Boa sorte, tropa!</div>
   <div class="extra-actions"><button class="secondary" id="memoryRestart">EMBARALHAR E RECOMEÇAR</button></div>
 </div>
+<div id="breakoutArea" aria-label="Jogo Quebra-Blocos">
+  <canvas id="breakoutCanvas"></canvas>
+  <div id="breakoutOverlay"><div class="card"><div class="kicker">DJG PLAY APRESENTA • JOGO 05</div><h2>QUEBRA-<br>BLOCOS</h2><p>Destrua os blocos neon! A cada fase a bola acelera, a plataforma diminui e os blocos ficam mais resistentes.</p><button id="breakoutStart">COMEÇAR PARTIDA</button><p class="breakout-help">PC: mova o mouse ou use ← →. Celular: arraste o dedo.</p></div></div>
+</div>
+
+<div id="catchArea" aria-label="Jogo Pegue se Puder">
+  <canvas id="catchCanvas"></canvas>
+  <div id="catchHud"><span>PONTOS <b id="catchScore">0</b></span><span>VIDAS <b id="catchLives">❤️❤️❤️</b></span><span>RECORDE <b id="catchBest">0</b></span></div>
+  <div id="catchOverlay"><div class="card"><div class="kicker">DJG PLAY APRESENTA • JOGO 06</div><h2>PEGUE SE PUDER</h2><p>Capture as moedas douradas e desvie das bombas! A cada ponto, os objetos caem mais rápido e o desafio aumenta.</p><button id="catchStart">COMEÇAR PARTIDA</button><p class="catch-help">PC: mova o mouse ou use ← →. Celular: arraste o dedo para mover a cesta.</p></div></div>
+</div>
 </div>
 
 
@@ -164,6 +194,7 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;background
 (()=>{
 const $=id=>document.getElementById(id);
 const home=$('home'),play=$('play'),panel=$('panel'),snakeScreen=$('snakeScreen'),mathArea=$('mathArea'),mathEnd=$('mathEnd'),quizArea=$('quizArea'),memoryArea=$('memoryArea');
+const breakoutArea=$('breakoutArea'),breakoutCanvas=$('breakoutCanvas'),breakoutOverlay=$('breakoutOverlay'),catchArea=$('catchArea');
 const likeBtn=$('gameLike'),likeCount=$('gameLikeCount');
 const SUPABASE_URL='https://nkrbrnicanidkozjmsfd.supabase.co';
 const SUPABASE_KEY='sb_publishable_Mv1oHg5ogP4Yv1MW_Ljp7g_MJk---Y3';
@@ -242,9 +273,9 @@ likeBtn.addEventListener('click',async()=>{
   }
 });
 
-function enter(which){active=which;home.style.display='none';play.style.display='flex';$('snakeCanvas').style.display=which==='snake'?'block':'none';$('scoreBox').style.display=which==='snake'?'block':'none';$('bestBox').style.display=which==='snake'?'block':'none';$('playingTitle').textContent=({math:'DESAFIO DA TABUADA',snake:'NEON SERPENT',quiz:'QUIZ DA TROPA',memory:'MEMÓRIA RÁPIDA'})[which];snakeScreen.style.display=which==='snake'?'grid':'none';mathArea.style.display=which==='math'?'block':'none';mathEnd.style.display='none';quizArea.style.display=which==='quiz'?'block':'none';memoryArea.style.display=which==='memory'?'block':'none';refreshLike();if(which==='math')startMath();else if(which==='snake')resizeSnake();else if(which==='quiz')startQuiz();else if(which==='memory')startMemory()}
-function backHome(){stopMath();stopMemory();snakeAlive=false;active='';refreshLike();play.style.display='none';home.style.display='block';mathEnd.style.display='none';quizArea.style.display='none';memoryArea.style.display='none'}
-$('openMath').onclick=()=>enter('math');$('openSnake').onclick=()=>enter('snake');$('openQuiz').onclick=()=>enter('quiz');$('openMemory').onclick=()=>enter('memory');$('back').onclick=backHome;$('endBack').onclick=backHome;
+function enter(which){active=which;home.style.display='none';play.style.display='flex';$('snakeCanvas').style.display=which==='snake'?'block':'none';$('scoreBox').style.display=(which==='snake'||which==='breakout')?'block':'none';$('bestBox').style.display=(which==='snake'||which==='breakout')?'block':'none';$('playingTitle').textContent=({math:'DESAFIO DA TABUADA',snake:'NEON SERPENT',quiz:'QUIZ DA TROPA',memory:'MEMÓRIA RÁPIDA',breakout:'QUEBRA-BLOCOS',catch:'PEGUE SE PUDER'})[which];snakeScreen.style.display=which==='snake'?'grid':'none';mathArea.style.display=which==='math'?'block':'none';mathEnd.style.display='none';quizArea.style.display=which==='quiz'?'block':'none';memoryArea.style.display=which==='memory'?'block':'none';breakoutArea.style.display=which==='breakout'?'block':'none';catchArea.style.display=which==='catch'?'block':'none';refreshLike();if(which==='math')startMath();else if(which==='snake')resizeSnake();else if(which==='quiz')startQuiz();else if(which==='memory')startMemory();else if(which==='breakout')resizeBreakout();else if(which==='catch')startCatchGame()}
+function backHome(){stopMath();stopMemory();snakeAlive=false;stopBreakout();stopCatchGame();active='';refreshLike();play.style.display='none';home.style.display='block';mathEnd.style.display='none';quizArea.style.display='none';memoryArea.style.display='none';breakoutArea.style.display='none';catchArea.style.display='none';stopCatchGame()}
+$('openMath').onclick=()=>enter('math');$('openSnake').onclick=()=>enter('snake');$('openQuiz').onclick=()=>enter('quiz');$('openMemory').onclick=()=>enter('memory');$('back').onclick=backHome;$('endBack').onclick=backHome;$('openBreakout').onclick=()=>enter('breakout');$('openCatch').onclick=()=>enter('catch');
 let mScore=0,q=0,time=15,timerId=null,currentAnswer=0,locked=false,questions=[];
 let mathDifficulty='normal';
 const mathLevels={easy:{min:1,max:5,seconds:20,label:'FÁCIL'},normal:{min:1,max:10,seconds:15,label:'MÉDIO'},hard:{min:6,max:15,seconds:12,label:'DIFÍCIL'}};
@@ -293,6 +324,62 @@ function flipMemory(i,button){if(memoryBusy||button.classList.contains('matched'
 function finishMemory(){stopMemory();let best=Number(localStorage.getItem('djg_memory_best')||0);if(!best||memorySeconds<best){best=memorySeconds;localStorage.setItem('djg_memory_best',String(best));$('memoryFeedback').textContent=`🏆 NOVO RECORDE! ${memorySeconds}s e ${memoryMoves} jogadas!`}else{$('memoryFeedback').textContent=`DESAFIO CONCLUÍDO em ${memorySeconds}s e ${memoryMoves} jogadas! Recorde: ${best}s.`}}
 $('memoryRestart').onclick=startMemory;
 
+// Quebra-Blocos: Breakout neon responsivo para mouse, teclado e toque.
+const bx=breakoutCanvas.getContext('2d');
+let bw=0,bh=0,br=1,brAF=0,brLast=0,brRunning=false,brStarted=false;
+let brPaddle={x:0,y:0,w:116,h:13},brBall={x:0,y:0,r:7,vx:0,vy:0},brBlocks=[],brScore=0,brBest=0,brLives=3,brLevel=1,brKeys={left:false,right:false};
+try{brBest=Number(localStorage.getItem('djg_breakout_best')||0)}catch(e){};
+function resizeBreakout(){const rect=breakoutArea.getBoundingClientRect();if(!rect.width||!rect.height)return;br=Math.min(devicePixelRatio||1,1.6);bw=rect.width;bh=rect.height;breakoutCanvas.width=Math.floor(bw*br);breakoutCanvas.height=Math.floor(bh*br);bx.setTransform(br,0,0,br,0,0);brPaddle.y=bh-38;brPaddle.x=Math.max(brPaddle.w/2,Math.min(bw-brPaddle.w/2,brPaddle.x||bw/2));if(!brStarted){brBall.x=brPaddle.x;brBall.y=brPaddle.y-18}drawBreakout()}
+function updateBreakoutDifficulty(){
+  // A cada fase a plataforma fica menor e a bola ganha velocidade.
+  brPaddle.w=Math.max(72,Math.min(126,Math.max(86,bw*.19))-(brLevel-1)*5);
+}
+function makeBlocks(){
+  brBlocks=[];
+  const cols=Math.min(10,Math.max(6,Math.floor(bw/66))),gap=7,margin=18,top=48;
+  const blockW=(bw-margin*2-gap*(cols-1))/cols,blockH=17;
+  const rows=Math.min(9,4+brLevel);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const hp=Math.min(4,1+Math.floor((brLevel-1)/2)+(r<Math.ceil(rows*.35)?1:0));
+    brBlocks.push({x:margin+c*(blockW+gap),y:top+r*(blockH+gap),w:blockW,h:blockH,hp,color:['#28dfff','#8b5cff','#ff4b9a','#ff9b3d','#45f28a','#f4df55'][r%6]});
+  }
+}
+function resetBall(){
+  updateBreakoutDifficulty();
+  brPaddle.y=bh-38;brPaddle.x=bw/2;
+  const speed=Math.min(590,275+(brLevel-1)*28);
+  const horizontal=(Math.random()>.5?1:-1)*(speed*.48);
+  brBall={x:brPaddle.x,y:brPaddle.y-18,r:7,vx:horizontal,vy:-Math.sqrt(speed*speed-horizontal*horizontal)};
+}
+function startBreakout(){if(!bw||!bh)resizeBreakout();brScore=0;brLives=3;brLevel=1;brStarted=true;brRunning=true;updateBreakoutDifficulty();makeBlocks();resetBall();$('score').textContent='0';$('best').textContent=brBest;breakoutOverlay.style.display='none';brLast=performance.now();cancelAnimationFrame(brAF);brAF=requestAnimationFrame(loopBreakout)}
+function stopBreakout(){brRunning=false;brStarted=false;cancelAnimationFrame(brAF)}
+function movePaddle(clientX){const rect=breakoutCanvas.getBoundingClientRect();brPaddle.x=Math.max(brPaddle.w/2,Math.min(bw-brPaddle.w/2,clientX-rect.left))}
+breakoutCanvas.addEventListener('pointermove',e=>{if(active==='breakout')movePaddle(e.clientX)});
+breakoutCanvas.addEventListener('pointerdown',e=>{if(active==='breakout'){movePaddle(e.clientX);if(!brRunning&&brStarted)startBreakout()}});
+window.addEventListener('keydown',e=>{if(active!=='breakout')return;if(['ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')brKeys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')brKeys.right=true});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')brKeys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')brKeys.right=false});
+function drawBreakout(){if(!bw||!bh)return;bx.clearRect(0,0,bw,bh);const bg=bx.createLinearGradient(0,0,bw,bh);bg.addColorStop(0,'#080d24');bg.addColorStop(.55,'#101039');bg.addColorStop(1,'#09091b');bx.fillStyle=bg;bx.fillRect(0,0,bw,bh);
+// estrelas e brilho espacial
+for(let i=0;i<34;i++){const x=(i*97%Math.max(1,bw)),y=(i*53%Math.max(1,bh));bx.fillStyle=i%3?'rgba(120,190,255,.35)':'rgba(255,255,255,.65)';bx.fillRect(x,y,1.5,1.5)}
+brBlocks.forEach(b=>{bx.save();bx.shadowBlur=12;bx.shadowColor=b.color;bx.fillStyle=b.color;bx.beginPath();bx.roundRect(b.x,b.y,b.w,b.h,4);bx.fill();bx.fillStyle='rgba(255,255,255,.24)';bx.fillRect(b.x+4,b.y+3,b.w-8,2);if(b.hp>1){bx.fillStyle='#fff';bx.font='bold 10px system-ui';bx.textAlign='right';bx.fillText('2',b.x+b.w-6,b.y+12)}bx.restore()});
+// plataforma flutuante
+bx.save();bx.shadowBlur=24;bx.shadowColor='#20eaff';bx.fillStyle='#0a1d3b';bx.strokeStyle='#48edff';bx.lineWidth=2;bx.beginPath();bx.roundRect(brPaddle.x-brPaddle.w/2,brPaddle.y,brPaddle.w,brPaddle.h,7);bx.fill();bx.stroke();bx.fillStyle='#bafaff';bx.fillRect(brPaddle.x-brPaddle.w*.34,brPaddle.y+3,brPaddle.w*.68,2);bx.restore();
+// bola energética
+bx.save();bx.shadowBlur=25;bx.shadowColor='#3eeeff';const g=bx.createRadialGradient(brBall.x-2,brBall.y-2,1,brBall.x,brBall.y,brBall.r*2.2);g.addColorStop(0,'#fff');g.addColorStop(.35,'#b8faff');g.addColorStop(1,'#36aaff');bx.fillStyle=g;bx.beginPath();bx.arc(brBall.x,brBall.y,brBall.r,0,Math.PI*2);bx.fill();bx.restore();
+bx.fillStyle='rgba(220,235,255,.72)';bx.font='11px system-ui';bx.textAlign='left';bx.fillText('FASE '+brLevel+'   •   VIDAS '+ '♥ '.repeat(brLives),15,bh-12);
+}
+function breakoutEnd(won){brRunning=false;cancelAnimationFrame(brAF);if(brScore>brBest){brBest=brScore;try{localStorage.setItem('djg_breakout_best',String(brBest))}catch(e){}}$('best').textContent=brBest;breakoutOverlay.style.display='flex';breakoutOverlay.innerHTML=`<div class="card"><div class="kicker">${won?'FASE CONCLUÍDA':'FIM DE JOGO'}</div><h2>${won?'VOCÊ DETONOU!':'BOA TENTATIVA!'}</h2><p>Você fez <b>${brScore} pontos</b>.<br>Recorde pessoal: <b>${brBest}</b>.</p><button id="breakoutAgain">${won?'PRÓXIMA PARTIDA':'TENTAR NOVAMENTE'}</button><p class="breakout-help">Mova o mouse ou arraste o dedo para controlar a plataforma.</p></div>`;$('breakoutAgain').onclick=startBreakout}
+function loopBreakout(t){if(!brRunning||active!=='breakout')return;const dt=Math.min((t-brLast)/1000,.03);brLast=t;if(brKeys.left)brPaddle.x-=430*dt;if(brKeys.right)brPaddle.x+=430*dt;brPaddle.x=Math.max(brPaddle.w/2,Math.min(bw-brPaddle.w/2,brPaddle.x));brBall.x+=brBall.vx*dt;brBall.y+=brBall.vy*dt;
+if(brBall.x-brBall.r<0){brBall.x=brBall.r;brBall.vx=Math.abs(brBall.vx)}if(brBall.x+brBall.r>bw){brBall.x=bw-brBall.r;brBall.vx=-Math.abs(brBall.vx)}if(brBall.y-brBall.r<0){brBall.y=brBall.r;brBall.vy=Math.abs(brBall.vy)}
+// colisão com a base, devolvendo a bola em ângulo conforme o ponto de contato
+if(brBall.vy>0&&brBall.y+brBall.r>=brPaddle.y&&brBall.y-brBall.r<=brPaddle.y+brPaddle.h&&brBall.x>=brPaddle.x-brPaddle.w/2-brBall.r&&brBall.x<=brPaddle.x+brPaddle.w/2+brBall.r){brBall.y=brPaddle.y-brBall.r;const hit=(brBall.x-brPaddle.x)/(brPaddle.w/2);const speed=Math.min(650,Math.hypot(brBall.vx,brBall.vy)*1.035);const angle=hit*1.05;brBall.vx=Math.sin(angle)*speed;brBall.vy=-Math.cos(angle)*speed}
+if(brBall.y-brBall.r>bh){brLives--;if(brLives<=0){breakoutEnd(false);drawBreakout();return}resetBall()}
+for(let i=0;i<brBlocks.length;i++){const b=brBlocks[i];if(brBall.x+brBall.r>b.x&&brBall.x-brBall.r<b.x+b.w&&brBall.y+brBall.r>b.y&&brBall.y-brBall.r<b.y+b.h){brBall.vy*=-1;b.hp--;if(b.hp<=0){brBlocks.splice(i,1);brScore+=10;$('score').textContent=brScore}else{brScore+=5;$('score').textContent=brScore}if(brScore>brBest){brBest=brScore;$('best').textContent=brBest}break}}
+if(!brBlocks.length){brLevel++;makeBlocks();resetBall()}
+drawBreakout();brAF=requestAnimationFrame(loopBreakout)}
+$('breakoutStart').onclick=startBreakout;
+new ResizeObserver(()=>{if(active==='breakout')resizeBreakout()}).observe(breakoutArea);
+
 // Snake game, adapted from the first DJG PLAY release.
 const cv=$('snakeCanvas'),cx=cv.getContext('2d');let w=0,h=0,cell=20,cols=0,rows=0,snake=[],dir={x:1,y:0},next={x:1,y:0},food={x:8,y:8},score=0,best=0,foods=0,snakeAlive=false,last=0,acc=0,step=.20,raf=0;
 try{best=Number(localStorage.getItem('sz_best')||0)}catch(e){}$('best').textContent=best;
@@ -306,6 +393,116 @@ function tick(){dir=next;let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(hea
 function loopSnake(t){if(!snakeAlive||active!=='snake')return;let dt=Math.min((t-last)/1000,.05);last=t;acc+=dt;while(acc>=step){tick();acc-=step;if(!snakeAlive)return}drawSnake();raf=requestAnimationFrame(loopSnake)}
 function drawSnake(){if(!w||!h)return;cx.fillStyle='#071321';cx.fillRect(0,0,w,h);cx.strokeStyle='rgba(65,130,150,.10)';cx.lineWidth=1;for(let x=0;x<=w;x+=cell){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,h);cx.stroke()}for(let y=0;y<=h;y+=cell){cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke()}let fx=food.x*cell+cell/2,fy=food.y*cell+cell/2;cx.save();cx.shadowBlur=22;cx.shadowColor='#ffcf67';cx.fillStyle='#ffe39a';cx.beginPath();cx.arc(fx,fy,cell*.29+Math.sin(performance.now()*.006)*1.2,0,Math.PI*2);cx.fill();cx.restore();snake.forEach((s,i)=>{let x=s.x*cell+2,y=s.y*cell+2,sz=cell-4;cx.save();cx.globalAlpha=1-i/snake.length*.55;cx.shadowBlur=i===0?20:8;cx.shadowColor='#45f1df';cx.fillStyle=i===0?'#bafff5':`hsl(${174-i*1.3} 85% ${55-i*.25}%)`;cx.beginPath();cx.roundRect(x,y,sz,sz,Math.max(3,cell*.24));cx.fill();cx.restore()})}
 $('snakeStart').onclick=startSnake;
+
+
+// Pegue se Puder: capture moedas, desvie das bombas e sobreviva.
+const catchCanvas=$('catchCanvas'),cc=catchCanvas.getContext('2d');
+let cw=0,ch=0,catchDpr=1,catchBasket={x:0,w:94,h:19},catchItems=[],catchScore=0,catchLives=3,catchBest=0,catchActive=false,catchRAF=0,catchLast=0,catchSpawn=0,catchPointer=false,catchKeys={};
+try{catchBest=Number(localStorage.getItem('djg_catch_best')||0)}catch(e){}
+$('catchBest').textContent=catchBest;
+function resizeCatch(){
+  const rect=catchArea.getBoundingClientRect();if(!rect.width||!rect.height)return;
+  catchDpr=Math.min(devicePixelRatio||1,1.6);cw=rect.width;ch=rect.height;
+  catchCanvas.width=Math.floor(cw*catchDpr);catchCanvas.height=Math.floor(ch*catchDpr);
+  cc.setTransform(catchDpr,0,0,catchDpr,0,0);
+  catchBasket.w=Math.max(72,Math.min(112,cw*.22));catchBasket.x=Math.max(catchBasket.w/2,Math.min(cw-catchBasket.w/2,catchBasket.x||cw/2));
+  drawCatch();
+}
+function updateCatchHud(){
+  $('catchScore').textContent=catchScore;
+  $('catchLives').textContent='❤️'.repeat(catchLives)+'🖤'.repeat(3-catchLives);
+  $('catchBest').textContent=catchBest;
+}
+function startCatchGame(){
+  if(!cw||!ch)resizeCatch();
+  catchScore=0;catchLives=3;catchItems=[];catchSpawn=0;catchBasket.x=cw/2;
+  catchActive=true;catchOverlay.style.display='none';updateCatchHud();
+  cancelAnimationFrame(catchRAF);catchLast=performance.now();catchRAF=requestAnimationFrame(loopCatch);
+}
+function stopCatchGame(){catchActive=false;cancelAnimationFrame(catchRAF)}
+function spawnCatchItem(){
+  const bomb=Math.random() < Math.min(.34,.18+catchScore*.0025);
+  const radius=bomb?13:11;
+  catchItems.push({x:radius+Math.random()*(cw-radius*2),y:-20,r:radius,bomb,vy:145+Math.min(220,catchScore*2.3)+Math.random()*55,spin:Math.random()*6.28});
+}
+function loseCatchLife(){
+  catchLives--;updateCatchHud();
+  if(catchLives<=0)endCatchGame();
+}
+function endCatchGame(){
+  catchActive=false;cancelAnimationFrame(catchRAF);
+  if(catchScore>catchBest){catchBest=catchScore;try{localStorage.setItem('djg_catch_best',catchBest)}catch(e){}}
+  updateCatchHud();
+  $('catchOverlay').innerHTML=`<div class="card"><div class="kicker">FIM DE JOGO</div><h2>BOA TENTATIVA!</h2><p>Você pegou <b>${catchScore} moedas</b>.<br>Seu recorde é <b>${catchBest}</b>.</p><button id="catchAgain">JOGAR NOVAMENTE</button><p class="catch-help">Cuidado com as bombas na próxima!</p></div>`;
+  $('catchOverlay').style.display='flex';
+  $('catchAgain').onclick=()=>{ $('catchOverlay').innerHTML=catchStartMarkup;startCatchGame() };
+}
+const catchStartMarkup=$('catchOverlay').innerHTML;
+function moveCatchBasket(clientX){
+  const rect=catchCanvas.getBoundingClientRect();
+  catchBasket.x=Math.max(catchBasket.w/2,Math.min(cw-catchBasket.w/2,clientX-rect.left));
+}
+catchCanvas.addEventListener('pointerdown',e=>{catchPointer=true;catchCanvas.setPointerCapture(e.pointerId);moveCatchBasket(e.clientX)});
+catchCanvas.addEventListener('pointermove',e=>{if(catchPointer)moveCatchBasket(e.clientX)});
+catchCanvas.addEventListener('pointerup',()=>catchPointer=false);
+catchCanvas.addEventListener('pointercancel',()=>catchPointer=false);
+window.addEventListener('keydown',e=>{if(active!=='catch')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();catchKeys[e.key]=true}});
+window.addEventListener('keyup',e=>{catchKeys[e.key]=false});
+function loopCatch(now){
+  if(!catchActive||active!=='catch')return;
+  const dt=Math.min((now-catchLast)/1000,.04);catchLast=now;
+  if(catchKeys.ArrowLeft)catchBasket.x-=450*dt;
+  if(catchKeys.ArrowRight)catchBasket.x+=450*dt;
+  catchBasket.x=Math.max(catchBasket.w/2,Math.min(cw-catchBasket.w/2,catchBasket.x));
+  catchSpawn+=dt;
+  const interval=Math.max(.28,1.02-catchScore*.009);
+  if(catchSpawn>=interval){catchSpawn=0;spawnCatchItem()}
+  const basketY=ch-42;
+  for(let i=catchItems.length-1;i>=0;i--){
+    const item=catchItems[i];item.y+=item.vy*dt;item.spin+=dt*3;
+    const caught=item.y+item.r>=basketY-5&&item.y-item.r<=basketY+catchBasket.h&&Math.abs(item.x-catchBasket.x)<=catchBasket.w/2+item.r*.45;
+    if(caught){
+      if(item.bomb){loseCatchLife()}else{catchScore+=10;if(catchScore>catchBest){catchBest=catchScore;try{localStorage.setItem('djg_catch_best',catchBest)}catch(e){}}updateCatchHud()}
+      catchItems.splice(i,1);if(!catchActive)return;continue;
+    }
+    if(item.y-item.r>ch+8)catchItems.splice(i,1);
+  }
+  drawCatch();catchRAF=requestAnimationFrame(loopCatch);
+}
+function drawCatch(){
+  if(!cw||!ch)return;
+  cc.clearRect(0,0,cw,ch);
+  const bg=cc.createRadialGradient(cw*.5,ch*.15,10,cw*.5,ch*.15,Math.max(cw,ch)*.85);
+  bg.addColorStop(0,'#24144c');bg.addColorStop(.55,'#0d0b2b');bg.addColorStop(1,'#050713');
+  cc.fillStyle=bg;cc.fillRect(0,0,cw,ch);
+  // estrelas
+  for(let i=0;i<55;i++){const x=(i*97.3)%cw,y=(i*173.7)%ch;cc.fillStyle=i%4===0?'#a98cff66':'#ffffff35';cc.fillRect(x,y,1.5,1.5)}
+  // moedas e bombas
+  catchItems.forEach(item=>{
+    cc.save();cc.translate(item.x,item.y);cc.rotate(item.spin);
+    cc.shadowBlur=22;cc.shadowColor=item.bomb?'#ff315e':'#ffd12e';
+    if(item.bomb){
+      const g=cc.createRadialGradient(-4,-5,2,0,0,item.r*1.4);g.addColorStop(0,'#ff9a9a');g.addColorStop(.45,'#ff315e');g.addColorStop(1,'#68102d');
+      cc.fillStyle=g;cc.beginPath();cc.arc(0,0,item.r,0,Math.PI*2);cc.fill();
+      cc.strokeStyle='#ffb2c1';cc.lineWidth=2;cc.beginPath();cc.moveTo(-5,-5);cc.lineTo(5,5);cc.moveTo(5,-5);cc.lineTo(-5,5);cc.stroke();
+      cc.strokeStyle='#ffb34a';cc.beginPath();cc.moveTo(0,-item.r);cc.quadraticCurveTo(7,-item.r-9,10,-item.r-13);cc.stroke();
+    }else{
+      const g=cc.createRadialGradient(-4,-5,1,0,0,item.r*1.5);g.addColorStop(0,'#fff8b1');g.addColorStop(.4,'#ffd72f');g.addColorStop(1,'#e58a00');
+      cc.fillStyle=g;cc.beginPath();cc.arc(0,0,item.r,0,Math.PI*2);cc.fill();
+      cc.fillStyle='#9b5b00';cc.font='bold 12px Arial';cc.textAlign='center';cc.textBaseline='middle';cc.fillText('$',0,1);
+    }
+    cc.restore();
+  });
+  // cesta neon
+  const y=ch-42,x=catchBasket.x-catchBasket.w/2;
+  cc.save();cc.shadowBlur=25;cc.shadowColor='#ffb51f';
+  const g=cc.createLinearGradient(x,y,x+catchBasket.w,y+catchBasket.h);g.addColorStop(0,'#ffe66d');g.addColorStop(.5,'#ffb51f');g.addColorStop(1,'#ff7a00');
+  cc.fillStyle=g;cc.beginPath();cc.roundRect(x,y,catchBasket.w,catchBasket.h,6);cc.fill();
+  cc.strokeStyle='#fff3a8';cc.lineWidth=2;cc.stroke();cc.restore();
+}
+$('catchStart').onclick=startCatchGame;
+new ResizeObserver(()=>{if(active==='catch')resizeCatch()}).observe(catchArea);
+
+
 })();
 </script></body></html>
-```
