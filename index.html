@@ -1,3 +1,4 @@
+```
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -164,25 +165,65 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;background
 const $=id=>document.getElementById(id);
 const home=$('home'),play=$('play'),panel=$('panel'),snakeScreen=$('snakeScreen'),mathArea=$('mathArea'),mathEnd=$('mathEnd'),quizArea=$('quizArea'),memoryArea=$('memoryArea');
 const likeBtn=$('gameLike'),likeCount=$('gameLikeCount');
-let likedGame='';
-function refreshLike(){
-  if(!active){likeBtn.setAttribute('aria-pressed','false');likeBtn.innerHTML='<span aria-hidden="true">♡</span> CURTIR <b id="gameLikeCount">0</b>';return}
-  const key='djg_like_'+active, liked=localStorage.getItem(key)==='1';
-  const count=Number(localStorage.getItem(key+'_count')||0);
+const SUPABASE_URL='https://nkrbrnicanidkozjmsfd.supabase.co';
+const SUPABASE_KEY='sb_publishable_Mv1oHg5ogP4Yv1MW_Ljp7g_MJk---Y3';
+const LIKES_ENDPOINT=SUPABASE_URL+'/rest/v1/game_likes';
+let active='';
+let likeRefreshToken=0;
+let likeBusy=false;
+function getVisitorId(){
+  let id=localStorage.getItem('djg_visitor_id');
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID(): 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)}));localStorage.setItem('djg_visitor_id',id)}
+  return id;
+}
+async function likeRequest(url,options={}){
+  const response=await fetch(url,{...options,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',...(options.headers||{})}});
+  if(!response.ok){const details=await response.text();throw new Error('Supabase '+response.status+': '+details)}
+  return response;
+}
+function renderLike(liked,count){
   likeBtn.setAttribute('aria-pressed',liked?'true':'false');
   likeBtn.innerHTML=`<span aria-hidden="true">${liked?'♥':'♡'}</span> ${liked?'CURTIDO':'CURTIR'} <b>${count}</b>`;
 }
-likeBtn.addEventListener('click',()=>{
-  if(!active)return;
-  const key='djg_like_'+active, countKey=key+'_count';
-  const liked=localStorage.getItem(key)==='1';
-  let count=Number(localStorage.getItem(countKey)||0);
-  if(liked){localStorage.removeItem(key);count=Math.max(0,count-1)}
-  else{localStorage.setItem(key,'1');count++}
-  localStorage.setItem(countKey,String(count));refreshLike();
+async function refreshLike(){
+  const token=++likeRefreshToken;
+  if(!active){likeBtn.setAttribute('aria-pressed','false');likeBtn.innerHTML='<span aria-hidden="true">♡</span> CURTIR <b>0</b>';return}
+  const game=active,visitor=getVisitorId();
+  try{
+    const params=new URLSearchParams({select:'id',game_id:'eq.'+game});
+    const response=await likeRequest(LIKES_ENDPOINT+'?'+params.toString(),{headers:{'Prefer':'count=exact','Range':'0-0'}});
+    const range=response.headers.get('Content-Range')||'*/0';
+    const total=Number(range.split('/').pop())||0;
+    const mineParams=new URLSearchParams({select:'id',game_id:'eq.'+game,visitor_id:'eq.'+visitor});
+    const mineResponse=await likeRequest(LIKES_ENDPOINT+'?'+mineParams.toString());
+    const mine=await mineResponse.json();
+    if(token===likeRefreshToken&&active===game)renderLike(mine.length>0,total);
+  }catch(error){
+    console.error('Não foi possível carregar as curtidas:',error);
+    if(token===likeRefreshToken&&active===game)likeBtn.title='Não foi possível carregar as curtidas. Tente novamente.';
+  }
+}
+likeBtn.addEventListener('click',async()=>{
+  if(!active||likeBusy)return;
+  likeBusy=true;likeBtn.disabled=true;
+  const game=active,visitor=getVisitorId();
+  try{
+    const params=new URLSearchParams({select:'id',game_id:'eq.'+game,visitor_id:'eq.'+visitor});
+    const check=await likeRequest(LIKES_ENDPOINT+'?'+params.toString());
+    const existing=await check.json();
+    if(existing.length){
+      await likeRequest(LIKES_ENDPOINT+'?'+new URLSearchParams({game_id:'eq.'+game,visitor_id:'eq.'+visitor}).toString(),{method:'DELETE'});
+    }else{
+      await likeRequest(LIKES_ENDPOINT,{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({game_id:game,visitor_id:visitor})});
+    }
+    await refreshLike();
+  }catch(error){
+    console.error('Erro ao registrar curtida:',error);
+    likeBtn.title='Não foi possível registrar. Verifique as permissões da tabela no Supabase.';
+  }finally{likeBusy=false;likeBtn.disabled=false;}
 });
 
-let active='';function enter(which){active=which;home.style.display='none';play.style.display='flex';$('snakeCanvas').style.display=which==='snake'?'block':'none';$('scoreBox').style.display=which==='snake'?'block':'none';$('bestBox').style.display=which==='snake'?'block':'none';$('playingTitle').textContent=({math:'DESAFIO DA TABUADA',snake:'NEON SERPENT',quiz:'QUIZ DA TROPA',memory:'MEMÓRIA RÁPIDA'})[which];snakeScreen.style.display=which==='snake'?'grid':'none';mathArea.style.display=which==='math'?'block':'none';mathEnd.style.display='none';quizArea.style.display=which==='quiz'?'block':'none';memoryArea.style.display=which==='memory'?'block':'none';refreshLike();if(which==='math')startMath();else if(which==='snake')resizeSnake();else if(which==='quiz')startQuiz();else if(which==='memory')startMemory()}
+function enter(which){active=which;home.style.display='none';play.style.display='flex';$('snakeCanvas').style.display=which==='snake'?'block':'none';$('scoreBox').style.display=which==='snake'?'block':'none';$('bestBox').style.display=which==='snake'?'block':'none';$('playingTitle').textContent=({math:'DESAFIO DA TABUADA',snake:'NEON SERPENT',quiz:'QUIZ DA TROPA',memory:'MEMÓRIA RÁPIDA'})[which];snakeScreen.style.display=which==='snake'?'grid':'none';mathArea.style.display=which==='math'?'block':'none';mathEnd.style.display='none';quizArea.style.display=which==='quiz'?'block':'none';memoryArea.style.display=which==='memory'?'block':'none';refreshLike();if(which==='math')startMath();else if(which==='snake')resizeSnake();else if(which==='quiz')startQuiz();else if(which==='memory')startMemory()}
 function backHome(){stopMath();stopMemory();snakeAlive=false;active='';refreshLike();play.style.display='none';home.style.display='block';mathEnd.style.display='none';quizArea.style.display='none';memoryArea.style.display='none'}
 $('openMath').onclick=()=>enter('math');$('openSnake').onclick=()=>enter('snake');$('openQuiz').onclick=()=>enter('quiz');$('openMemory').onclick=()=>enter('memory');$('back').onclick=backHome;$('endBack').onclick=backHome;
 let mScore=0,q=0,time=15,timerId=null,currentAnswer=0,locked=false,questions=[];
@@ -248,3 +289,4 @@ function drawSnake(){if(!w||!h)return;cx.fillStyle='#071321';cx.fillRect(0,0,w,h
 $('snakeStart').onclick=startSnake;
 })();
 </script></body></html>
+```
